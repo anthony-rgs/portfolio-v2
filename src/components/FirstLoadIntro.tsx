@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useAnimationFrame } from "framer-motion";
 import { content } from "@/data/content";
 import { cn } from "@/lib/utils";
-import { useMusicPlayer } from "@/components/MusicPlayerProvider";
+import { readMusicPreference, useMusicPlayer } from "@/components/MusicPlayerProvider";
 
 // Floor on how long this stays up, so it reads as an intentional beat, not
 // a flash, even if everything resolves instantly.
@@ -291,8 +291,9 @@ export function FirstLoadIntro({ onDone }: FirstLoadIntroProps) {
   const handlePress = () => {
     if (!readyToPress || falling) return;
     // Music is desktop-only (see MusicPlayer) — this tap is the user
-    // gesture browsers require before audio can autoplay.
-    if (window.innerWidth >= 1024) play();
+    // gesture browsers require before audio can autoplay. Skipped if the
+    // visitor turned music off on a previous visit (readMusicPreference).
+    if (window.innerWidth >= 1024 && readMusicPreference()) play();
     // The curtain keeps falling below, independent of onDone — the real
     // page mounts as it starts falling rather than once it's fully gone.
     setFalling(true);

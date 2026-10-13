@@ -12,6 +12,27 @@ const TRACKS = content.tracks;
 
 const VOLUME = 0.26;
 
+const MUSIC_PREF_KEY = "music-on";
+
+// No explicit "off" ever stored means this is a first visit — defaults to
+// on (FirstLoadIntro's own gesture is what actually starts playback).
+export function readMusicPreference(): boolean {
+  try {
+    return localStorage.getItem(MUSIC_PREF_KEY) !== "false";
+  } catch {
+    return true;
+  }
+}
+
+function writeMusicPreference(on: boolean) {
+  try {
+    localStorage.setItem(MUSIC_PREF_KEY, String(on));
+  } catch {
+    // Private browsing / storage disabled — the preference just won't
+    // survive a reload, nothing else depends on it.
+  }
+}
+
 interface MusicPlayerContextValue {
   playing: boolean;
   currentIndex: number;
@@ -75,8 +96,10 @@ export function MusicPlayerProvider({ children }: MusicPlayerProviderProps) {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
+      writeMusicPreference(true);
       play();
     } else {
+      writeMusicPreference(false);
       audio.pause();
       setPlaying(false);
     }
@@ -87,6 +110,7 @@ export function MusicPlayerProvider({ children }: MusicPlayerProviderProps) {
   const playTrack = (index: number) => {
     const audio = audioRef.current;
     if (!audio) return;
+    writeMusicPreference(true);
     trackIndexRef.current = index;
     setCurrentIndex(index);
     audio.src = TRACKS[index].src;
