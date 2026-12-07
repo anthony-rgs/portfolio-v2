@@ -7,8 +7,6 @@ import { NotFoundPage } from "@/components/NotFoundPage";
 import { PageLoadCurtain } from "@/components/PageLoadCurtain";
 import { CurtainProvider } from "@/components/CurtainProvider";
 import { FirstLoadIntro } from "@/components/FirstLoadIntro";
-import { MusicPlayer } from "@/components/MusicPlayer";
-import { MusicPlayerProvider } from "@/components/MusicPlayerProvider";
 
 function AppRoutes() {
   const location = useLocation();
@@ -53,17 +51,16 @@ function App() {
   const [loaded, setLoaded] = useState(false);
 
   return (
-    <MusicPlayerProvider>
+    <>
       <FirstLoadIntro onDone={() => setLoaded(true)} />
       {loaded && (
         <BrowserRouter>
           <CurtainProvider>
             <AppRoutes />
-            <MusicPlayer />
           </CurtainProvider>
         </BrowserRouter>
       )}
-    </MusicPlayerProvider>
+    </>
   );
 }
 

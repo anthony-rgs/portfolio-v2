@@ -14,10 +14,10 @@ const PANEL_HEIGHT_DVH = 140; // taller than the viewport — see DOCKED_Y below
 // Exact-on-paper docking (bottom edge flush) still left a hairline gap from
 // dvh sub-pixel rounding — a small overshoot guarantees real overlap.
 const DOCK_OVERSHOOT_DVH = 0.6;
-const HOLD_MS = 550;
-const SMOOTH_EASE = [0.4, 0, 0.2, 1] as const;
-const ENTER_TRANSITION = { duration: 0.85, ease: SMOOTH_EASE };
-const CLEAR_TRANSITION = { duration: 0.45, ease: SMOOTH_EASE };
+const HOLD_MS = 250;
+const SMOOTH_EASE = [0.76, 0, 0.24, 1] as const;
+const ENTER_TRANSITION = { duration: 0.6, ease: SMOOTH_EASE };
+const CLEAR_TRANSITION = { duration: 0.3, ease: SMOOTH_EASE };
 const INSTANT = { duration: 0 };
 
 const HIDDEN_Y = "-100%";
@@ -83,9 +83,10 @@ export function NameCurtain({ label, onComplete }: NameCurtainProps) {
   return (
     <motion.div
       aria-hidden
-      className="fixed inset-x-0 top-0 z-9999 h-[140dvh] bg-black"
-      initial={{ y: HIDDEN_Y }}
-      animate={{ y }}
+      className="fixed inset-x-0 top-0 z-9999 h-[140dvh] bg-black will-change-transform"
+      // Full `transform` string, not framer's `y` — compositor-driven.
+      initial={{ transform: `translateY(${HIDDEN_Y})` }}
+      animate={{ transform: `translateY(${y})` }}
       transition={transition}
       onAnimationComplete={handleAnimationComplete}
     >

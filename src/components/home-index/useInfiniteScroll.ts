@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { useAnimationFrame, useMotionValue, type MotionValue } from "framer-motion";
-import { isWheelLocked } from "@/lib/wheelLock";
 
 interface UseInfiniteScrollOptions {
   itemHeight: number;
@@ -33,9 +32,6 @@ export function useInfiniteScroll({
 
   useEffect(() => {
     const handleWheel = (event: WheelEvent) => {
-      // TrackRadialMenu claims the wheel while open — ignore the event
-      // instead of also scrolling underneath it.
-      if (isWheelLocked()) return;
       event.preventDefault();
       target.current += event.deltaY * sensitivity;
     };
@@ -45,7 +41,6 @@ export function useInfiniteScroll({
       touchY = event.touches[0].clientY;
     };
     const handleTouchMove = (event: TouchEvent) => {
-      if (isWheelLocked()) return;
       event.preventDefault();
       const nextY = event.touches[0].clientY;
       target.current += (touchY - nextY) * sensitivity;

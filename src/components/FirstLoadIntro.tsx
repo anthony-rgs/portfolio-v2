@@ -1,8 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useAnimationFrame } from "framer-motion";
+import { motion, useAnimationFrame } from "framer-motion";
 import { content } from "@/data/content";
-import { cn } from "@/lib/utils";
-import { readMusicPreference, useMusicPlayer } from "@/components/MusicPlayerProvider";
 
 // Floor on how long this stays up, so it reads as an intentional beat, not
 // a flash, even if everything resolves instantly.
@@ -10,11 +8,11 @@ const MIN_DURATION_MS = 1000;
 // Extra hold after the counter hits 100, so the displayed number has time
 // to lerp up and settle before the curtain falls.
 const COUNTER_CATCH_UP_MS = 400;
-const FALL_TRANSITION = { duration: 0.7, ease: [0.4, 0, 0.2, 1] as const };
+const FALL_TRANSITION = { duration: 0.9, ease: [0.76, 0, 0.24, 1] as const };
 const SWAP_TRANSITION = { duration: 0.5, ease: [0.4, 0, 0.2, 1] as const };
-// Mobile browsers commonly never fire canplaythrough for a preloaded
-// <audio> without a prior user gesture — races every preload task against
-// this so one that never resolves can't stall the counter forever.
+// Mobile browsers don't always fire canplaythrough for a preloaded <video> —
+// races every preload task against this so one that never resolves can't
+// stall the counter forever.
 const PRELOAD_TIMEOUT_MS = 4000;
 
 const NAME = "Anthony  Ringressi";
@@ -173,20 +171,6 @@ function preloadImage(src: string): Promise<void> {
   );
 }
 
-function preloadAudio(src: string): Promise<void> {
-  return withTimeout(
-    new Promise((resolve) => {
-      const audio = new Audio();
-      // canplaythrough, not "fully downloaded" — enough buffered to play
-      // without stalling, without waiting longer than needed.
-      audio.oncanplaythrough = () => resolve();
-      audio.onerror = () => resolve();
-      audio.preload = "auto";
-      audio.src = src;
-    }),
-  );
-}
-
 function preloadVideo(src: string): Promise<void> {
   return withTimeout(
     new Promise((resolve) => {
@@ -209,15 +193,12 @@ interface FirstLoadIntroProps {
 
 // Plays once per real page load. Preloads project thumbnails, each
 // project's first two gallery entries, the Info photo, and fonts, shows the
-// name + a real progress counter while that happens, then drops away like a curtain.
+// name + a real progress counter while that happens, then drops away like a
+// curtain on its own.
 export function FirstLoadIntro({ onDone }: FirstLoadIntroProps) {
-  const { play } = useMusicPlayer();
   const [visible, setVisible] = useState(true);
   const [falling, setFalling] = useState(false);
   const [displayPercent, setDisplayPercent] = useState(0);
-  // Once loading finishes, waits for the user to press the screen rather
-  // than falling on its own.
-  const [readyToPress, setReadyToPress] = useState(false);
 
   const mountedAtRef = useRef(performance.now());
   // 0..1 real load progress, read every frame rather than driving its own re-render.
@@ -229,10 +210,6 @@ export function FirstLoadIntro({ onDone }: FirstLoadIntroProps) {
     const fontsReady: Promise<void> = document.fonts
       ? document.fonts.ready.then(() => undefined)
       : Promise.resolve();
-    // Music is desktop-only (MusicPlayer) — preloading audio on mobile was
-    // the actual cause of the loader hanging (canplaythrough often never
-    // fires there; withTimeout is still a safety net, just not load-bearing here).
-    const isMobileLayout = window.innerWidth < 1024;
     const tasks: Promise<void>[] = [
       ...content.projects.map((project) => preloadImage(project.src)),
       // First two gallery entries per project — enough to cover what's
@@ -245,9 +222,6 @@ export function FirstLoadIntro({ onDone }: FirstLoadIntroProps) {
           ),
       ),
       preloadImage("/img/me.webp"),
-      ...(isMobileLayout
-        ? []
-        : content.tracks.map((track) => preloadAudio(track.src))),
       fontsReady,
     ];
     const total = tasks.length;
@@ -284,92 +258,40 @@ export function FirstLoadIntro({ onDone }: FirstLoadIntroProps) {
       rounded >= 100
     ) {
       doneRef.current = true;
-      window.setTimeout(() => setReadyToPress(true), COUNTER_CATCH_UP_MS);
+      window.setTimeout(() => {
+        // The real page mounts as the curtain starts falling, not once it's
+        // fully gone.
+        setFalling(true);
+        onDone();
+      }, COUNTER_CATCH_UP_MS);
     }
   });
-
-  const handlePress = () => {
-    if (!readyToPress || falling) return;
-    // Music is desktop-only (see MusicPlayer) — this tap is the user
-    // gesture browsers require before audio can autoplay. Skipped if the
-    // visitor turned music off on a previous visit (readMusicPreference).
-    if (window.innerWidth >= 1024 && readMusicPreference()) play();
-    // The curtain keeps falling below, independent of onDone — the real
-    // page mounts as it starts falling rather than once it's fully gone.
-    setFalling(true);
-    onDone();
-  };
-
-  useEffect(() => {
-    if (!falling) return;
-    const timeout = window.setTimeout(
-      () => setVisible(false),
-      FALL_TRANSITION.duration * 1000,
-    );
-    return () => window.clearTimeout(timeout);
-  }, [falling]);
 
   if (!visible) return null;
 
   return (
     <motion.div
-      onClick={handlePress}
-      className={cn(
-        "fixed inset-0 z-[10000] flex flex-col items-center justify-center gap-1 bg-black text-white lg:gap-4",
-        readyToPress && "cursor-pointer",
-      )}
-      animate={{ y: falling ? "100%" : "0%" }}
+      className="fixed inset-0 z-[10000] flex flex-col items-center justify-center gap-1 bg-black text-white will-change-transform lg:gap-4"
+      // The full `transform` string (not framer's `y` shorthand) runs on the
+      // compositor, so mounting the page underneath can't stutter the fall.
+      initial={{ transform: "translateY(0%)" }}
+      animate={{ transform: falling ? "translateY(100%)" : "translateY(0%)" }}
       transition={FALL_TRANSITION}
+      onAnimationComplete={() => {
+        if (falling) setVisible(false);
+      }}
     >
       <AnimatedName />
-      {/* mode="wait": the 100 sinks out first, then "Appuyer sur l'écran"
-          rises in — a disappear-then-appear beat, not a cross-fade. */}
-      <AnimatePresence mode="wait">
-        {readyToPress ? (
-          <div
-            key="press"
-            className="mt-2 w-fit overflow-hidden whitespace-nowrap lg:mt-6"
-          >
-            <motion.span
-              className="font-extralight block text-[26px] opacity-50 sm:text-[30px] lg:text-[30px] xl:text-[34px]"
-              initial={{ y: "100%" }}
-              animate={{ y: "0%" }}
-              exit={{ y: "100%" }}
-              transition={SWAP_TRANSITION}
-            >
-              {/* Nested element: keeps the rise-in/out transform and the
-                  looping pulse as independent animations. */}
-              <motion.span
-                className="block"
-                animate={{ opacity: [1, 0.65, 1] }}
-                transition={{
-                  duration: 1.8,
-                  delay: SWAP_TRANSITION.duration,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              >
-                Appuyer sur l'écran
-              </motion.span>
-            </motion.span>
-          </div>
-        ) : (
-          <div
-            key="percent"
-            className="mt-2 w-fit overflow-hidden whitespace-nowrap lg:mt-6"
-          >
-            <motion.span
-              className="font-extralight block text-[26px] tabular-nums opacity-50 sm:text-[30px] lg:text-[30px] xl:text-[34px]"
-              initial={{ y: "100%" }}
-              animate={{ y: "0%" }}
-              exit={{ y: "100%" }}
-              transition={SWAP_TRANSITION}
-            >
-              {displayPercent}
-            </motion.span>
-          </div>
-        )}
-      </AnimatePresence>
+      <div className="mt-2 w-fit overflow-hidden whitespace-nowrap lg:mt-6">
+        <motion.span
+          className="font-extralight block text-[26px] tabular-nums opacity-50 sm:text-[30px] lg:text-[30px] xl:text-[34px]"
+          initial={{ y: "100%" }}
+          animate={{ y: "0%" }}
+          transition={SWAP_TRANSITION}
+        >
+          {displayPercent}
+        </motion.span>
+      </div>
     </motion.div>
   );
 }

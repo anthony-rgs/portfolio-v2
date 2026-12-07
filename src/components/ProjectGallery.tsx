@@ -12,7 +12,6 @@ import {
   useMotionValue,
   useTransform,
 } from "framer-motion";
-import { isWheelLocked } from "@/lib/wheelLock";
 import { TEXT_COLOR } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 import type { ProjectImage } from "@/data/content";
@@ -47,6 +46,14 @@ const END_CARD_EXTRA_GAP_PX = 96;
 const TRACK_END_PADDING_PX = 150;
 const SENSITIVITY = 1;
 const LERP_FACTOR = 0.08;
+// LERP_FACTOR is tuned per 60Hz frame; scaled by real elapsed time so a
+// dropped frame or a 120Hz screen doesn't change the speed of the pan.
+const FRAME_MS = 1000 / 60;
+// Closer than this to the target, snap — the lerp's endless sub-pixel tail
+// makes video layers shimmer.
+const SETTLE_PX = 0.5;
+// How many tiles on each side of the active one buffer ahead.
+const PRELOAD_RADIUS = 2;
 // A tile's label shows once it overlaps this leading fraction of the
 // viewport width (not the gallery container's own width).
 const LABEL_ZONE_FRACTION = 0.4;
@@ -103,7 +110,10 @@ export function ProjectGallery({
     if (!node) return;
     const measure = () => {
       setTileHeight(node.clientHeight);
-      setContainerWidth(node.clientWidth);
+      // Width once fully expanded (left: 0), the only state panning happens
+      // in. Reading node.clientWidth re-rendered the whole gallery on every
+      // frame of the info column's collapse.
+      setContainerWidth(document.documentElement.clientWidth);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -170,7 +180,6 @@ export function ProjectGallery({
       target.current = Math.max(0, Math.min(totalScrollRangeRef.current, next));
     };
     const handleWheel = (event: WheelEvent) => {
-      if (isWheelLocked()) return;
       event.preventDefault();
       clampTarget(target.current + event.deltaY * SENSITIVITY);
     };
@@ -179,7 +188,6 @@ export function ProjectGallery({
       touchY = event.touches[0].clientY;
     };
     const handleTouchMove = (event: TouchEvent) => {
-      if (isWheelLocked()) return;
       event.preventDefault();
       const nextY = event.touches[0].clientY;
       clampTarget(target.current + (touchY - nextY) * SENSITIVITY);
@@ -195,8 +203,12 @@ export function ProjectGallery({
     };
   }, []);
 
-  useAnimationFrame(() => {
-    current.current += (target.current - current.current) * LERP_FACTOR;
+  useAnimationFrame((_, delta) => {
+    const factor = 1 - Math.pow(1 - LERP_FACTOR, delta / FRAME_MS);
+    current.current += (target.current - current.current) * factor;
+    if (Math.abs(target.current - current.current) < SETTLE_PX) {
+      current.current = target.current;
+    }
     scrollProgress.set(current.current);
   });
 
@@ -232,10 +244,12 @@ export function ProjectGallery({
     const gapVw = GAP_VW * shrink;
     return `calc(${paddingPx}px + ${infoVw}vw + ${gapVw}vw)`;
   });
-  const imageX = useTransform(
-    scrollProgress,
-    (v) => -Math.max(0, Math.min(imageScrollMax, v - PHASE1_RANGE)),
-  );
+  // Rounded to whole device pixels — videos jitter at fractional offsets.
+  const imageX = useTransform(scrollProgress, (v) => {
+    const x = -Math.max(0, Math.min(imageScrollMax, v - PHASE1_RANGE));
+    const ratio = window.devicePixelRatio;
+    return Math.round(x * ratio) / ratio;
+  });
 
   // Which image is "the" one — images move right to left, so an image's
   // left edge crossing the 40% line is when it takes over the index
@@ -386,6 +400,11 @@ export function ProjectGallery({
                   // The same state driving the counter/label — not a
                   // separate visibility guess.
                   active={zoneEntered && i === activeIndex}
+                  preload={
+                    Math.abs(i - activeIndex) <= PRELOAD_RADIUS
+                      ? "auto"
+                      : "metadata"
+                  }
                 />
               </div>
             ) : (

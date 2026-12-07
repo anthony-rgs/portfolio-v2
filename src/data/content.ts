@@ -1,5 +1,5 @@
-// Site content — home copy, project data, music playlist. Consumers import
-// the piece they need (content.projects, content.tracks, ...).
+// Site content — home copy and project data. Consumers import the piece they
+// need (content.projects, content.home, ...).
 
 export interface ProjectLink {
   // Small label above the button (e.g. "Site", "Code") — not the clickable text.
@@ -42,11 +42,6 @@ export interface Project {
   links: ProjectLink[];
 }
 
-export interface Track {
-  src: string;
-  title: string;
-}
-
 interface HomeContent {
   titleLines: string[];
   subtitleLines: string[];
@@ -64,19 +59,18 @@ interface SiteContent {
   home: HomeContent;
   info: InfoContent;
   projects: Project[];
-  tracks: Track[];
 }
 
 export const content: SiteContent = {
   home: {
     titleLines: ["Developpeur", "Full  Stack"],
     subtitleLines: [
-      "Je construis des produits web complets, du back à la prod",
+      "Des produits web complets, pensés, codés et déployés.",
 
-      "Et je bidouille des side-projects entre deux",
+      "Le dernier : [Vexia](/projects/vexia), qui transforme des vidéos en shorts grâce à l'IA et un studio de montage. 300 vidéos, 15 millions de vues.",
 
       "",
-      "Disponible pour des missions freelance ou CDI",
+      "Disponible en CDI, ouvert au freelance.",
 
       "",
       "La suite, [c'est par ici](/about)",
@@ -87,28 +81,36 @@ export const content: SiteContent = {
   info: {
     titleLines: ["Informations"],
     subtitleLines: [
-      "Hello, je m'appelle Anthony et je suis développeur web fullstack basé à Paris. Je conçois des applications de bout en bout : de l'interface à l'infrastructure, en passant par le déploiement.",
+      "Hello, je m'appelle Anthony, développeur web full stack basé à Paris. Je conçois des applications de bout en bout, de l'interface à l'infrastructure.",
       "",
-      "Grâce à une sensibilité au design, j'arrive à comprendre et à me mettre à la place des utilisateurs, plus largement, je m'intéresse à tous les côtés du développement. J'aime comprendre un produit dans son ensemble plutôt que de me limiter à une seule couche.",
+      "J'ai fait mes armes chez [Bene Bono](/projects/bene-bono), sur un site à plus de 10 000 commandes par semaine, où j'ai aussi développé une quinzaine d'outils internes pour les équipes.",
       "",
-      "En dehors du travail, je développe [Olympe](/projects/olympe), mon propre écosystème de projets autour de la musique et auto-hébergés. C'est un terrain de jeu où je teste, j'apprends, j'architecture et je déploie en conditions réelles.",
+      "Aujourd'hui, je construis [Vexia](/projects/vexia), une plateforme qui transforme les longues vidéos en shorts grâce à l'IA : plus de 300 vidéos produites et 15 millions de vues. Je la développe seul, avec l'IA à chaque étape, en gardant la main sur tout ce qui part en production.",
       "",
-      "En ce moment, je co-développe un SaaS qui aidera les commerces et restaurants à mieux gérer leur présence en ligne et à améliorer leur fidélisation cliente.",
+      "À côté, je co-développe Bloomy, un SaaS pour les commerces de proximité, et je fais tourner [Olympe](/projects/olympe), mon écosystème de projets auto-hébergés autour de la musique.",
+      "",
+      "Je cherche un CDI de développeur full stack, à Paris ou en full remote. N'hésitez pas à m'écrire !",
     ],
     skills: [
       "React",
-      "Redux Toolkit",
+      "TypeScript",
       "Tailwind",
-      "Typescript",
+      "Redux Toolkit",
+      "shadcn/ui",
       "Python",
-      "Docker",
       "FastAPI",
+      "Node.js",
+      "PostgreSQL",
+      "Docker",
+      "Git",
+      "Vitest",
       "Jest",
       "Strapi",
       "Retool",
       "Figma",
-      "Shadcn",
       "Claude Code",
+      "Gemini",
+      "IA/LLM",
       "Anglais",
       "Espagnol",
     ],
@@ -160,7 +162,7 @@ export const content: SiteContent = {
       ],
       name: "Spotify Billions Club",
       smallDescription:
-        "Site web listant les chansons Spotify ayant dépassé 1 milliard d'écoutes, avec un design fidèle à l'application originale. \n Données mises à jour automatiquement chaque nuit avec [Artemis](/projects/artemis).",
+        "Site web listant les chansons Spotify ayant dépassé 1 milliard d'écoutes, avec un design fidèle à l'application originale. \n Données mises à jour automatiquement chaque nuit avec Artemis.",
       headline: ["Scraping", "Automation", "Interface fidèle", "Projet perso"],
       titleLines: ["Spotify", "Billions Club"],
       subtitleLines: [
@@ -168,7 +170,7 @@ export const content: SiteContent = {
         "",
         "L'interface reprend fidèlement le design de Spotify : les animations et les composants ont été étudiés et recréés à la main, pixel par pixel, à partir de l'application originale.",
         "",
-        "Les données affichées sont collectées automatiquement chaque nuit par [Artemis](/projects/artemis), ce qui garantit un classement toujours actuel. Petit bonus : chaque titre peut être écouté en extrait directement sur la page.",
+        "Les données affichées sont collectées automatiquement chaque nuit par Artemis, ce qui garantit un classement toujours actuel. Petit bonus : chaque titre peut être écouté en extrait directement sur la page.",
       ],
       tools: [
         "React",
@@ -260,31 +262,40 @@ export const content: SiteContent = {
       ],
       name: "Vexia Studio",
       smallDescription:
-        "Générateur de vidéos short-form : choisis un template, colle tes liens YouTube, et Vexia télécharge, découpe et assemble ta vidéo en 9:16, prête pour TikTok, Reels et Shorts.",
-      headline: ["Édition vidéo", "Automatisation", "Temps réel", "SaaS"],
+        "Transforme les longues vidéos YouTube et Twitch en shorts verticaux prêts à publier : l'IA repère les meilleurs moments, Vexia les monte et les sous-titre.",
+      headline: [
+        "IA",
+        "Édition vidéo",
+        "Automatisation",
+        "SaaS",
+        "Full Stack",
+      ],
       titleLines: ["Vexia Studio"],
       subtitleLines: [
-        "Vexia Studio transforme n'importe quels liens en vidéos courtes au format vertical, prêtes à publier sur TikTok, Reels et YouTube Shorts.",
+        "Vexia Studio transforme les longues vidéos YouTube et Twitch en shorts verticaux prêts à publier. Plus de 300 vidéos produites, 15 millions de vues cumulées.",
         "",
-        "L'utilisateur colle ses liens, choisit un template et règle chaque extrait.",
-        "L'éditeur affiche un aperçu en temps réel de la mise en page : titre, style, découpage se reflètent instantanément à l'écran pendant le réglage.",
-        "Le serveur s'occupe du reste : téléchargement, découpage et assemblage en 1080×1920, avec un mail dès que la vidéo est prête, récupérable par QR code ou depuis son espace.",
-        "Une interface admin dédiée permet de suivre l'état du serveur en temps réel et de gérer les comptes et leurs quotas. L'app est aussi installable comme une PWA, sur téléphone comme sur ordinateur.",
+        "L'utilisateur colle un lien, l'IA repère les meilleurs moments et leur attribue un score de viralité. Vexia monte ensuite les clips côté serveur, avec titre et sous-titres. Un éditeur permet aussi de tout ajuster directement sur l'aperçu.",
         "",
-        "À ce jour : 148 vidéos créées, plusieurs millions de vues cumulées, et des revenus générés sur les comptes monétisés.",
+        "Côté technique : rendu FFmpeg en file de tâches, un Raspberry Pi relié en Tailscale pour contourner le blocage YouTube, des garde-fous sur les coûts de l'IA, et un système de crédits et d'emails automatisés.",
+        "",
+        "Je l'ai construit seul, avec Claude pour le produit et le design, et deux agents Claude Code en parallèle sur le front et le back. Rien n'est parti en production sans ma relecture.",
       ],
       tools: [
         "React",
         "TypeScript",
         "Tailwind CSS",
         "Redux Toolkit",
-        "React Router",
         "FastAPI",
         "PostgreSQL",
+        "Docker",
+        "FFmpeg",
+        "Gemini",
+        "Whisper",
         "yt-dlp",
-        "ffmpeg",
-        "Resend",
+        "Tailscale",
         "Raspberry Pi",
+        "Resend",
+        "Claude Code",
       ],
       links: [
         { label: "Site", text: "Voir le site", link: "https://vexia.studio" },
@@ -318,26 +329,26 @@ export const content: SiteContent = {
       ],
       name: "Olympe",
       smallDescription:
-        "Écosystème personnel de données musicales : collecte, stockage et génération automatique de vidéos, du scraping jusqu'à la prod.",
+        "Écosystème personnel de données musicales, auto-hébergé : collecte, stockage et API, du scraping jusqu'à la prod.",
       headline: [
-        "Docker",
         "Données musicales",
         "Scraping",
-        "Génération de vidéo",
-        "Raspberry Pi",
+        "API",
+        "Docker",
+        "Auto-hébergement",
         "Full Stack",
       ],
       titleLines: ["Olympe"],
       subtitleLines: [
-        "Olympe est un écosystème personnel de données musicales",
-
-        "C'est un projet solo qui automatise, de A à Z, la collecte et l'exploitation de données musicales : récupération des données grâce à [Artemis](/projects/artemis) via Spotify, Apple Music et Deezer, stockage, mise à disposition via une API, et génération automatique de vidéos.",
-
-        "Objectif final : produire une vidéo de blindtest musical à partir d'une simple URL de playlist.",
-
-        "Trois sites concrets en sont nés : [Spotify Billions Club](/projects/spotify-billions-club) (les titres ayant dépassé le milliard d'écoutes), [Vexia](/projects/vexia) (génération de vidéos courtes) et Olympe (ce projet documentation de l'écosystème).",
-
-        "Un Raspberry Pi est utilisé pour faire transiter les téléchargements yt-dlp sur une IP résidentielle (via Proxy), pour éviter le blocage anti-bot de YouTube qui cible les IP de datacenter (VPS)",
+        "Olympe est mon écosystème personnel de données musicales, entièrement auto-hébergé.",
+        "",
+        "C'est un projet solo qui automatise la collecte et l'exploitation de ces données, de A à Z. Artemis récupère chaque jour les titres, artistes et albums depuis Spotify, Apple Music et Deezer. Les données sont stockées dans PostgreSQL, puis exposées via une API FastAPI.",
+        "",
+        "Deux sites en sont nés : [Spotify Billions Club](/projects/spotify-billions-club), qui recense les titres ayant dépassé le milliard d'écoutes (plus de 1 500 titres, mis à jour chaque nuit), et Olympe, qui documente l'écosystème.",
+        "",
+        "L'ensemble tourne sur un VPS OVH, en conteneurs Docker derrière Caddy, avec des tâches planifiées pour les mises à jour quotidiennes.",
+        "",
+        "C'est aussi ici qu'est né [Vexia](/projects/vexia), avant de devenir un projet à part entière.",
       ],
       tools: [
         "Python",
@@ -352,8 +363,6 @@ export const content: SiteContent = {
         "Vite",
         "Tailwind CSS",
         "VPS OVH",
-        "Raspberry Pi",
-        "yt-dlp",
       ],
       links: [
         { label: "Site", text: "Voir le site", link: "https://olympe.center" },
@@ -570,27 +579,6 @@ export const content: SiteContent = {
           link: "https://github.com/anthony-rgs/eBay-productFinder",
         },
       ],
-    },
-  ],
-
-  // MusicPlayerProvider starts at a random track, then plays through this
-  // list in order, wrapping back to the start.
-  tracks: [
-    {
-      src: "/audio/meet-me-halfway-the-black-eyed-peas.opus",
-      title: "Meet Me Halfway — The Black Eyed Peas",
-    },
-    {
-      src: "/audio/lights-out-fred-again.opus",
-      title: "Lights Out — Fred again..",
-    },
-    {
-      src: "/audio/voyager-daft-punk.opus",
-      title: "Voyager — Daft Punk",
-    },
-    {
-      src: "/audio/505-arctic-monkeys.opus",
-      title: "505 — Arctic Monkeys",
     },
   ],
 };

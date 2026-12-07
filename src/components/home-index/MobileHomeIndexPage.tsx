@@ -16,7 +16,7 @@ const TILE_ASPECT = "2940/1594";
 
 // Below 1024px, the desktop layout's wheel-driven scroll machinery doesn't
 // translate to a normally-scrolling mobile page — a genuinely different
-// layout: no Index list, no music player, projects in a simple grid. Every
+// layout: no Index list, projects in a simple grid. Every
 // block below the title is wrapped in InViewReveal (scroll-triggered)
 // instead of a page-load timer.
 export function MobileHomeIndexPage({

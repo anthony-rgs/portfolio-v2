@@ -10,11 +10,14 @@ interface AutoplayVideoProps {
   // tile is active, guaranteeing only one video plays at once. Omit to fall
   // back to IntersectionObserver visibility (mobile grids, no active index).
   active?: boolean;
+  // "auto" buffers ahead of playback, so a clip starts without a blank or
+  // stalled first beat.
+  preload?: "auto" | "metadata";
 }
 
 // No `autoPlay` — play/pause is always driven imperatively, by `active` or
 // the fallback visibility check below.
-export function AutoplayVideo({ src, className, style, active }: AutoplayVideoProps) {
+export function AutoplayVideo({ src, className, style, active, preload }: AutoplayVideoProps) {
   // 0.6: requires most of a tile on screen before playing, so adjacent
   // tiles don't both cross the threshold at once during a scroll transition.
   const { ref, isVisible } = useIsInViewport<HTMLVideoElement>(0.6);
@@ -38,6 +41,7 @@ export function AutoplayVideo({ src, className, style, active }: AutoplayVideoPr
       src={src}
       className={className}
       style={style}
+      preload={preload}
       muted
       loop
       playsInline
